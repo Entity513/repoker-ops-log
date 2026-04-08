@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大阪ポーカー 4店舗 稼働ログ | 2026.03.01 – 04.08</title>
+<style>
+  :root {
+    --bg: #0A0806;
+    --bg2: #12100D;
+    --bg3: #1A1714;
+    --text: #F0EDE6;
+    --muted: #B8B3A8;
+    --gold: #E8C547;
+    --green: #47E8A0;
+    --blue: #47A0E8;
+    --orange: #E87047;
+    --red: #E84747;
+    --purple: #A047E8;
+    --card-bg: rgba(255,255,255,0.03);
+    --card-border: rgba(255,255,255,0.08);
+    /* store colors */
+    --rp: #E8C547;
+    --atlas: #47A0E8;
+    --lv: #E87047;
+    --white: #47E8A0;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--bg); color:var(--text); font-family:'Hiragino Kaku Gothic Pro','Yu Gothic',sans-serif; line-height:1.6; }
+
+  /* ── HERO ── */
+  .hero {
+    background: radial-gradient(ellipse at 20% 50%,rgba(232,197,71,.07) 0%,transparent 60%),
+                radial-gradient(ellipse at 80% 50%,rgba(71,160,232,.06) 0%,transparent 60%),
+                linear-gradient(180deg,#1A1410 0%,var(--bg) 100%);
+    padding:50px 24px 36px; text-align:center;
+    border-bottom:1px solid rgba(232,197,71,.15);
+    position:relative; overflow:hidden;
+  }
+  .hero::before { content:'♠ ♥ ♦ ♣'; position:absolute; top:14px; left:50%; transform:translateX(-50%); font-size:20px; letter-spacing:18px; color:rgba(232,197,71,.15); white-space:nowrap; }
+  .hero-badge { display:inline-block; border:1px solid var(--gold); color:var(--gold); font-size:11px; letter-spacing:3px; padding:4px 14px; margin-bottom:14px; text-transform:uppercase; }
+  .hero h1 { font-size:clamp(24px,5vw,44px); font-weight:900; }
+  .hero h1 span { color:var(--gold); }
+  .hero-sub { margin-top:8px; color:var(--muted); font-size:13px; letter-spacing:2px; }
+  .hero-period { display:inline-block; margin-top:14px; padding:7px 22px; background:rgba(232,197,71,.08); border:1px solid rgba(232,197,71,.2); color:var(--gold); font-size:14px; letter-spacing:1px; }
+
+  /* ── STORE TABS ── */
+  .store-tabs {
+    position:sticky; top:0; z-index:200;
+    background:rgba(10,8,6,.97); backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(255,255,255,.08);
+    display:flex; overflow-x:auto; scrollbar-width:none;
+  }
+  .store-tabs::-webkit-scrollbar { display:none; }
+  .tab-btn {
+    flex:0 0 auto; padding:15px 26px;
+    background:none; border:none; border-bottom:3px solid transparent;
+    color:var(--muted); font-size:14px; font-weight:600; letter-spacing:.5px;
+    cursor:pointer; transition:all .2s; white-space:nowrap;
+  }
+  .tab-btn.active, .tab-btn:hover { color:var(--text); }
+  .tab-btn[data-store="overview"].active { border-bottom-color:var(--gold); color:var(--gold); }
+  .tab-btn[data-store="repoker"].active { border-bottom-color:var(--rp); color:var(--rp); }
+  .tab-btn[data-store="atlas"].active { border-bottom-color:var(--atlas); color:var(--atlas); }
+  .tab-btn[data-store="lv"].active { border-bottom-color:var(--lv); color:var(--lv); }
+  .tab-btn[data-store="white"].active { border-bottom-color:var(--white); color:var(--white); }
+
+  /* ── PANELS ── */
+  .panel { display:none; }
+  .panel.active { display:block; }
+
+  /* ── SUB-NAV ── */
+  .sub-nav {
+    background:var(--bg2); border-bottom:1px solid var(--card-border);
+    padding:0 24px; display:flex; gap:0; overflow-x:auto; scrollbar-width:none;
+  }
+  .sub-nav::-webkit-scrollbar { display:none; }
+  .sub-nav a { display:block; padding:11px 18px; color:var(--muted); text-decoration:none; font-size:12px; letter-spacing:1px; white-space:nowrap; border-bottom:2px solid transparent; transition:all .2s; }
+  .sub-nav a:hover { color:var(--gold); border-bottom-color:var(--gold); }
+
+  /* ── SECTION ── */
+  .section { max-width:1100px; margin:0 auto 60px; padding:0 24px; }
+  .section-header { display:flex; align-items:baseline; gap:14px; margin:36px 0 20px; padding-bottom:12px; border-bottom:1px solid var(--card-border); }
+  .section-num { font-size:42px; font-weight:900; color:rgba(232,197,71,.12); line-height:1; letter-spacing:-2px; }
+  .section-title { font-size:20px; font-weight:700; letter-spacing:1px; }
+
+  /* ── SUMMARY CARDS ── */
+  .summary { max-width:1100px; margin:32px auto 0; padding:0 24px; display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; }
+  .sum-card { background:var(--bg3); border:1px solid var(--card-border); padding:18px 20px; text-align:center; }
+  .sum-card .num { font-size:32px; font-weight:900; line-height:1; margin-bottom:5px; }
+  .sum-card .label { color:var(--muted); font-size:11px; letter-spacing:1px; }
+
+  /* ── TABLE ── */
+  .log-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .log-table thead th { background:rgba(255,255,255,.04); color:var(--muted); padding:9px 12px; text-align:left; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; border-bottom:1px solid rgba(255,255,255,.08); white-space:nowrap; }
+  .log-table tbody tr { border-bottom:1px solid rgba(255,255,255,.04); transition:background .15s; }
+  .log-table tbody tr:hover { background:rgba(255,255,255,.02); }
+  .log-table td { padding:10px 12px; vertical-align:top; line-height:1.5; }
+  .date-cell { white-space:nowrap; font-weight:700; font-size:13px; }
+  .date-cell .day { display:block; color:var(--muted); font-size:10px; font-weight:400; margin-top:1px; }
+
+  /* badges */
+  .badge { display:inline-block; padding:2px 7px; border-radius:2px; font-size:11px; font-weight:600; letter-spacing:.5px; }
+  .badge-open    { background:rgba(71,232,160,.14); color:var(--green); }
+  .badge-closed  { background:rgba(184,179,168,.1);  color:var(--muted); }
+  .badge-special { background:rgba(232,197,71,.14); color:var(--gold); }
+  .badge-jackpot { background:rgba(232,112,71,.18);  color:var(--orange); }
+  .badge-preopen { background:rgba(71,160,232,.14); color:var(--blue); }
+  .badge-cup     { background:rgba(160,71,232,.15); color:var(--purple); }
+
+  .chip { display:inline-block; margin:2px 3px 2px 0; padding:1px 7px; border:1px solid rgba(255,255,255,.1); border-radius:12px; font-size:11px; color:var(--muted); white-space:nowrap; }
+  .chip-gold   { border-color:rgba(232,197,71,.4);  color:var(--gold); }
+  .chip-green  { border-color:rgba(71,232,160,.4);  color:var(--green); }
+  .chip-blue   { border-color:rgba(71,160,232,.4);  color:var(--blue); }
+  .chip-orange { border-color:rgba(232,112,71,.4);  color:var(--orange); }
+  .chip-purple { border-color:rgba(160,71,232,.4);  color:var(--purple); }
+
+  .row-preopen { background:rgba(71,160,232,.025); }
+  .row-special { background:rgba(232,197,71,.025); }
+  .row-closed  { opacity:.5; }
+  .row-cup     { background:rgba(160,71,232,.02); }
+
+  /* ── OVERVIEW SPECIFIC ── */
+  .overview-header { max-width:1100px; margin:36px auto 0; padding:0 24px; }
+  .overview-title { font-size:28px; font-weight:900; margin-bottom:8px; }
+  .overview-title span { color:var(--gold); }
+  .overview-desc { color:var(--muted); font-size:14px; line-height:1.7; }
+
+  .compare-grid { max-width:1100px; margin:32px auto 0; padding:0 24px; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+  .store-card {
+    border:1px solid var(--card-border); padding:24px; position:relative;
+    background:var(--bg3); overflow:hidden;
+  }
+  .store-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+  .store-card.rp::before  { background:var(--rp); }
+  .store-card.atlas::before { background:var(--atlas); }
+  .store-card.lv::before  { background:var(--lv); }
+  .store-card.white::before { background:var(--white); }
+  .store-card .store-name { font-size:18px; font-weight:900; margin-bottom:4px; }
+  .store-card.rp .store-name   { color:var(--rp); }
+  .store-card.atlas .store-name { color:var(--atlas); }
+  .store-card.lv .store-name   { color:var(--lv); }
+  .store-card.white .store-name { color:var(--white); }
+  .store-card .store-meta { font-size:12px; color:var(--muted); margin-bottom:16px; }
+  .stat-row { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.05); font-size:13px; }
+  .stat-row:last-child { border-bottom:none; }
+  .stat-label { color:var(--muted); font-size:12px; }
+  .stat-val { font-weight:700; }
+
+  /* comparison table */
+  .cmp-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .cmp-table th { background:rgba(255,255,255,.04); color:var(--muted); padding:10px 14px; font-size:11px; letter-spacing:1px; text-transform:uppercase; border:1px solid rgba(255,255,255,.06); }
+  .cmp-table td { padding:10px 14px; border:1px solid rgba(255,255,255,.05); vertical-align:top; }
+  .cmp-table tr:hover td { background:rgba(255,255,255,.02); }
+  .cmp-table .cat { color:var(--muted); font-size:12px; font-weight:600; background:rgba(255,255,255,.02); }
+
+  /* insight cards */
+  .insights { max-width:1100px; margin:32px auto 60px; padding:0 24px; display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; }
+  .insight-card { background:var(--bg3); border:1px solid var(--card-border); padding:22px; }
+  .insight-card h4 { font-size:15px; font-weight:700; margin-bottom:10px; }
+  .insight-card ul { list-style:none; }
+  .insight-card li { font-size:13px; color:var(--muted); padding:5px 0; border-bottom:1px solid rgba(255,255,255,.04); line-height:1.6; }
+  .insight-card li:last-child { border-bottom:none; }
+  .insight-card li::before { content:'▸ '; color:var(--gold); }
+
+  /* jackpot */
+  .jackpot-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+  .jackpot-card { background:linear-gradient(135deg,rgba(232,112,71,.08),rgba(232,197,71,.05)); border:1px solid rgba(232,112,71,.3); padding:22px; position:relative; overflow:hidden; }
+  .jackpot-card::after { content:'🎰'; position:absolute; right:14px; top:14px; font-size:28px; opacity:.3; }
+  .jackpot-card .jp-amount { font-size:28px; font-weight:900; color:var(--orange); }
+  .jackpot-card .jp-hand { font-size:14px; color:var(--gold); margin:4px 0; }
+  .jackpot-card .jp-date { font-size:12px; color:var(--muted); margin-top:7px; }
+
+  .footer { text-align:center; padding:36px 24px; color:var(--muted); font-size:12px; border-top:1px solid var(--card-border); letter-spacing:1px; }
+
+  @media(max-width:680px) {
+    .log-table { font-size:12px; }
+    .log-table td,.log-table th { padding:8px 9px; }
+    .tab-btn { padding:13px 18px; font-size:13px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">Operations Intelligence</div>
+  <h1>大阪ポーカー <span>4店舗</span> 稼働ログ</h1>
+  <div class="hero-sub">RING GAME &amp; TOURNAMENT RECORDS — COMPETITIVE ANALYSIS</div>
+  <div class="hero-period">2026.03.01 — 2026.04.08</div>
+</div>
+
+<!-- STORE TABS -->
+<div class="store-tabs">
+  <button class="tab-btn active" data-store="overview" onclick="switchTab('overview')">📊 比較・総評</button>
+  <button class="tab-btn" data-store="repoker" onclick="switchTab('repoker')">♠ Re:Poker</button>
+  <button class="tab-btn" data-store="atlas" onclick="switchTab('atlas')">♦ ATLAS</button>
+  <button class="tab-btn" data-store="lv" onclick="switchTab('lv')">♥ Las Vegas</button>
+  <button class="tab-btn" data-store="white" onclick="switchTab('white')">♣ Poker Spot White</button>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PANEL: OVERVIEW
+════════════════════════════════════════════ -->
+<div class="panel active" id="panel-overview">
+
+  <!-- HERO STATS ROW -->
+  <div style="max-width:1100px;margin:28px auto 0;padding:0 24px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+
+      <!-- Re:Poker -->
+      <div style="background:var(--bg3);border:1px solid var(--card-border);border-top:3px solid var(--rp);padding:20px 22px;">
+        <div style="color:var(--rp);font-size:11px;letter-spacing:2px;font-weight:700;margin-bottom:14px;">♠ RE:POKER</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:28px;font-weight:900;color:var(--rp);line-height:1">53</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">トナメ最大人数</div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:28px;font-weight:900;color:var(--text);line-height:1">14.0</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">トナメ平均人数 <span style="color:rgba(255,255,255,.2)">※</span></div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:28px;font-weight:900;color:var(--text);line-height:1">7.5</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">リング平均人数 <span style="color:rgba(255,255,255,.2)">※</span></div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:22px;font-weight:900;color:var(--orange);line-height:1">22-23時</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">リングピーク</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span style="background:rgba(232,197,71,.12);color:var(--rp);font-size:10px;padding:2px 7px;border-radius:2px">30営業日</span>
+          <span style="background:rgba(232,197,71,.12);color:var(--rp);font-size:10px;padding:2px 7px;border-radius:2px">JP×2回</span>
+          <span style="background:rgba(232,197,71,.12);color:var(--rp);font-size:10px;padding:2px 7px;border-radius:2px">1-1〜5-10</span>
+        </div>
+      </div>
+
+      <!-- ATLAS -->
+      <div style="background:var(--bg3);border:1px solid var(--card-border);border-top:3px solid var(--atlas);padding:20px 22px;">
+        <div style="color:var(--atlas);font-size:11px;letter-spacing:2px;font-weight:700;margin-bottom:14px;">♦ ATLAS</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:28px;font-weight:900;color:var(--atlas);line-height:1">23</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">トナメ最大人数</div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:28px;font-weight:900;color:var(--text);line-height:1">8.5</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">トナメ平均人数 <span style="color:rgba(255,255,255,.2)">※</span></div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:28px;font-weight:900;color:var(--text);line-height:1">7.4</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">リング平均人数 <span style="color:rgba(255,255,255,.2)">※</span></div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:22px;font-weight:900;color:var(--orange);line-height:1">21-22時</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">リングピーク</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span style="background:rgba(71,160,232,.12);color:var(--atlas);font-size:10px;padding:2px 7px;border-radius:2px">39営業日（全日）</span>
+          <span style="background:rgba(71,160,232,.12);color:var(--atlas);font-size:10px;padding:2px 7px;border-radius:2px">CUP4段階</span>
+          <span style="background:rgba(71,160,232,.12);color:var(--atlas);font-size:10px;padding:2px 7px;border-radius:2px">5-5/5-10</span>
+        </div>
+      </div>
+
+      <!-- Las Vegas -->
+      <div style="background:var(--bg3);border:1px solid var(--card-border);border-top:3px solid var(--lv);padding:20px 22px;">
+        <div style="color:var(--lv);font-size:11px;letter-spacing:2px;font-weight:700;margin-bottom:14px;">♥ LAS VEGAS</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:28px;font-weight:900;color:var(--lv);line-height:1">4M LP</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">最大保証(サテライト)</div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:22px;font-weight:900;color:var(--orange);line-height:1">バカラ併設</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">唯一の複合型</div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:22px;font-weight:900;color:var(--text);line-height:1">22-24時</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">リングピーク</div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:22px;font-weight:900;color:var(--lv);line-height:1">毎週金</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">華金 特別版</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span style="background:rgba(232,112,71,.12);color:var(--lv);font-size:10px;padding:2px 7px;border-radius:2px">週5〜6日</span>
+          <span style="background:rgba(232,112,71,.12);color:var(--lv);font-size:10px;padding:2px 7px;border-radius:2px">FreeRoll定期</span>
+          <span style="background:rgba(232,112,71,.12);color:var(--lv);font-size:10px;padding:2px 7px;border-radius:2px">LP独自通貨</span>
+        </div>
+      </div>
+
+      <!-- White -->
+      <div style="background:var(--bg3);border:1px solid var(--card-border);border-top:3px solid var(--white);padding:20px 22px;">
+        <div style="color:var(--white);font-size:11px;letter-spacing:2px;font-weight:700;margin-bottom:14px;">♣ POKER SPOT WHITE</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:28px;font-weight:900;color:var(--white);line-height:1">19</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">トナメ最大人数</div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:28px;font-weight:900;color:var(--text);line-height:1">5.8</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">トナメ平均人数 <span style="color:rgba(255,255,255,.2)">※</span></div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:22px;font-weight:900;color:var(--orange);line-height:1">14-15時</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">リングピーク</div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);padding:10px 12px;border-radius:2px;">
+            <div style="font-size:22px;font-weight:900;color:var(--white);line-height:1">11:00〜</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:3px">最早スタート</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span style="background:rgba(71,232,160,.12);color:var(--white);font-size:10px;padding:2px 7px;border-radius:2px">39営業日</span>
+          <span style="background:rgba(71,232,160,.12);color:var(--white);font-size:10px;padding:2px 7px;border-radius:2px">3部構成</span>
+          <span style="background:rgba(71,232,160,.12);color:var(--white);font-size:10px;padding:2px 7px;border-radius:2px">飲み放題</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WARNING NOTE -->
+  <div style="max-width:1100px;margin:20px auto 0;padding:0 24px;">
+    <div style="padding:12px 18px;background:rgba(232,71,71,.15);border:1px solid rgba(232,71,71,.4);border-left:3px solid var(--red);display:flex;align-items:flex-start;gap:12px;font-size:13px;">
+      <span style="font-size:18px;line-height:1.2">⚠️</span>
+      <div>
+        <strong style="color:var(--red)">人数データについての注意</strong><br>
+        <span style="color:var(--muted);line-height:1.7">各店舗の「参加人数」はオープンチャットへの投稿（スタッフ報告）から抽出した<strong style="color:var(--text)">特定時点での進行中人数</strong>です。<br>
+        トーナメントの<strong style="color:var(--text)">総エントリー数・最終参加者数とは異なります</strong>。投稿タイミングにより実際の人数を下回る場合があります。</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAR CHARTS -->
+  <div style="max-width:1100px;margin:32px auto 0;padding:0 24px;">
+    <div style="font-size:18px;font-weight:700;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--card-border)">
+      <span style="font-size:36px;font-weight:900;color:rgba(232,197,71,.12);margin-right:12px;vertical-align:middle">01</span>店舗比較チャート
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;">
+
+      <!-- Chart 1: Max tournament players -->
+      <div style="background:var(--bg3);border:1px solid var(--card-border);padding:22px;">
+        <div style="font-size:13px;font-weight:600;color:var(--muted);letter-spacing:1px;margin-bottom:18px">🏆 最大トナメ人数（特定時点）</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--rp);font-weight:700">♠ Re:Poker</span><span style="color:var(--rp);font-weight:900">53名</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:100%;background:var(--rp);border-radius:2px;transition:width 1s"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--atlas);font-weight:700">♦ ATLAS</span><span style="color:var(--atlas);font-weight:900">23名</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:43%;background:var(--atlas);border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--white);font-weight:700">♣ White</span><span style="color:var(--white);font-weight:900">19名</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:36%;background:var(--white);border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--lv);font-weight:700">♥ Las Vegas</span><span style="color:var(--muted);font-weight:700">集計外(LP通貨)</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:20%;background:var(--lv);border-radius:2px;opacity:.5"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 2: Max ring players -->
+      <div style="background:var(--bg3);border:1px solid var(--card-border);padding:22px;">
+        <div style="font-size:13px;font-weight:600;color:var(--muted);letter-spacing:1px;margin-bottom:18px">🎮 最大リング人数（特定時点）</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--rp);font-weight:700">♠ Re:Poker</span><span style="color:var(--rp);font-weight:900">24名(3卓)</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:100%;background:var(--rp);border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--atlas);font-weight:700">♦ ATLAS</span><span style="color:var(--atlas);font-weight:900">14名(2卓+)</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:58%;background:var(--atlas);border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--lv);font-weight:700">♥ Las Vegas</span><span style="color:var(--lv);font-weight:900">3テーブル確認</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:50%;background:var(--lv);border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--white);font-weight:700">♣ White</span><span style="color:var(--white);font-weight:900">3テーブル確認</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:46%;background:var(--white);border-radius:2px"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 3: Opening hours -->
+      <div style="background:var(--bg3);border:1px solid var(--card-border);padding:22px;">
+        <div style="font-size:13px;font-weight:600;color:var(--muted);letter-spacing:1px;margin-bottom:18px">🕐 営業スタート時刻（最早）</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--white);font-weight:700">♣ White</span><span style="color:var(--white);font-weight:900">11:00〜</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:100%;background:var(--white);border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--atlas);font-weight:700">♦ ATLAS</span><span style="color:var(--atlas);font-weight:900">13:00〜</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:85%;background:var(--atlas);border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--rp);font-weight:700">♠ Re:Poker</span><span style="color:var(--rp);font-weight:900">15:00〜 (週末)</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:62%;background:var(--rp);border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--lv);font-weight:700">♥ Las Vegas</span><span style="color:var(--lv);font-weight:900">夕方〜</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:40%;background:var(--lv);border-radius:2px"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 4: Max guarantee -->
+      <div style="background:var(--bg3);border:1px solid var(--card-border);padding:22px;">
+        <div style="font-size:13px;font-weight:600;color:var(--muted);letter-spacing:1px;margin-bottom:18px">💰 最大イベント保証額</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--lv);font-weight:700">♥ Las Vegas</span><span style="color:var(--lv);font-weight:900">LP4,000,000</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:100%;background:var(--lv);border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--atlas);font-weight:700">♦ ATLAS</span><span style="color:var(--atlas);font-weight:900">600,000 RP</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:60%;background:var(--atlas);border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--rp);font-weight:700">♠ Re:Poker</span><span style="color:var(--rp);font-weight:900">600,000 RP</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:60%;background:var(--rp);border-radius:2px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--white);font-weight:700">♣ White</span><span style="color:var(--white);font-weight:900">600,000相当</span></div>
+            <div style="height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:55%;background:var(--white);border-radius:2px"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- COMPARISON TABLE -->
+  <div class="section" style="margin-top:40px;">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <div class="section-title">♠ 店舗比較表</div>
+    </div>
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th>比較項目</th>
+          <th style="color:var(--rp)">♠ Re:Poker</th>
+          <th style="color:var(--atlas)">♦ ATLAS</th>
+          <th style="color:var(--lv)">♥ Las Vegas</th>
+          <th style="color:var(--white)">♣ White</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="cat">営業スタイル</td>
+          <td>19時オープン中心<br><span style="font-size:11px;color:var(--muted)">（週末は15時〜）</span></td>
+          <td>15時オープン毎日<br><span style="font-size:11px;color:var(--muted)">深夜まで安定稼働</span></td>
+          <td>夕方〜深夜中心<br><span style="font-size:11px;color:var(--muted)">週末は昼から</span></td>
+          <td>11時〜深夜<br><span style="font-size:11px;color:var(--muted)">3部構成で最長営業</span></td>
+        </tr>
+        <tr><td class="cat">トナメ構成</td>
+          <td>1〜2本/日<br>平日Daily / 週末Deep</td>
+          <td>2部構成毎日<br>CUP階層制（BRONZE〜PLATINA）</td>
+          <td>FreeRoll + 保証トナメ<br>バカラ×ポーカー複合型</td>
+          <td>昼+夜2部<br>DEEP STACK / PKO / サテライト</td>
+        </tr>
+        <tr><td class="cat">リングレート</td>
+          <td style="color:var(--rp)">低レート中心<br>1-1 / 1-2 / 2-5 / 5-10</td>
+          <td style="color:var(--atlas)">高レート専門<br>5-5 / 5-10</td>
+          <td style="color:var(--lv)">LP（店内通貨）<br>バカラ同時稼働</td>
+          <td style="color:var(--white)">中レート<br>1-2 / 2-5</td>
+        </tr>
+        <tr><td class="cat">最大規模イベント</td>
+          <td style="color:var(--rp)">Re:Vengers<br>53人確認 / 600k保証</td>
+          <td style="color:var(--atlas)">ATLAS CUP GOLD<br>600k保証 / FT配信</td>
+          <td style="color:var(--lv)">大感謝FreeRoll<br>LP4,000,000保証サテ</td>
+          <td style="color:var(--white)">100k保証トナメ<br>JOPTサテ18枠保証</td>
+        </tr>
+        <tr><td class="cat">集客ドライバー</td>
+          <td>JOPT連動 / グランドオープン / SNSキャンペーン</td>
+          <td>ポイントレース / PASS制度 / YouTube FT配信</td>
+          <td>バカラ併設 / LP通貨 / 脳汁ガラガラ</td>
+          <td>飲み放題 / リング稼働時間ポイント / 早割</td>
+        </tr>
+        <tr><td class="cat">差別化要素</td>
+          <td>りぃオーナー参加 / 再挑戦コンセプト / Re:Point体系</td>
+          <td>CUP階層制 / 週次ポイントレース / すず店長ブランド</td>
+          <td>ポーカー×バカラ唯一 / FreeRoll豊富 / LP通貨経済圏</td>
+          <td>最長営業時間 / 飲み放題トナメ / DEEP STACK特化</td>
+        </tr>
+        <tr><td class="cat">JOPT/大会対応</td>
+          <td>✅ サテライト開催 / ドリチケ割引</td>
+          <td>✅ メガサテ / JOPT前後サテ連発</td>
+          <td>—</td>
+          <td>✅ 18枠保証メガサテ</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <div class="section-title">♥ 総評・インサイト</div>
+    </div>
+    <div class="insights" style="margin:0; padding:0;">
+      <div class="insight-card" style="border-top:3px solid var(--rp)">
+        <h4 style="color:var(--rp)">♠ Re:Poker の強み</h4>
+        <ul>
+          <li>グランドオープン期の勢いで短期間に53名規模イベントを実現</li>
+          <li>低レートから高レートまで対応で初心者〜ベテランをカバー</li>
+          <li>りぃオーナー参加 / スタッフ発信でコンテンツ力が高い</li>
+          <li>JOPT連動・JOPTドリチケ割引で外部集客チャネルを活用</li>
+          <li>JP発生2回（累計400kRP）で口コミ拡散力あり</li>
+        </ul>
+      </div>
+      <div class="insight-card" style="border-top:3px solid var(--red)">
+        <h4 style="color:var(--orange)">⚠ Re:Poker の課題</h4>
+        <ul>
+          <li>平日トナメ参加者が少ない日（3〜7名）が散見される</li>
+          <li>リング稼働開始が深夜帯に偏ることがある</li>
+          <li>ATLASのような継続的なポイントレース制度がまだ薄い</li>
+          <li>Whiteと比べると昼帯集客（11〜15時）がほぼゼロ</li>
+        </ul>
+      </div>
+      <div class="insight-card" style="border-top:3px solid var(--atlas)">
+        <h4 style="color:var(--atlas)">♦ ATLAS から学べること</h4>
+        <ul>
+          <li>CUP階層制（BRONZE→PLATINA）でリピート動機を設計</li>
+          <li>週次ポイントレース＋PASSで毎週来店する理由を作っている</li>
+          <li>FT配信（YouTube）で集客とブランド訴求を同時に実現</li>
+          <li>1部+2部の2本立てで1日の売上を最大化</li>
+          <li>オーナー（すず）のキャラクター性を積極活用</li>
+        </ul>
+      </div>
+      <div class="insight-card" style="border-top:3px solid var(--lv)">
+        <h4 style="color:var(--lv)">♥ Las Vegas から学べること</h4>
+        <ul>
+          <li>バカラ×ポーカー複合で「ポーカー苦手層」も取り込む</li>
+          <li>Special FreeRollで敷居を下げてから有料化するフロー</li>
+          <li>LP通貨経済圏が顧客の囲い込みに機能している</li>
+          <li>「脳汁ガラガラ」等ガチャ要素でエンタメ性を強化</li>
+        </ul>
+      </div>
+      <div class="insight-card" style="border-top:3px solid var(--white)">
+        <h4 style="color:var(--white)">♣ White から学べること</h4>
+        <ul>
+          <li>11時始動で昼間の暇な時間帯を先取り</li>
+          <li>飲み放題付きトナメで「コスパ体験」を演出</li>
+          <li>リング稼働時間ポイント制で長時間滞在を促進</li>
+          <li>早割（早く来るほど得）でオープン前集客を最大化</li>
+        </ul>
+      </div>
+      <div class="insight-card" style="border-top:3px solid var(--gold)">
+        <h4 style="color:var(--gold)">🎰 Re:Poker への提案</h4>
+        <ul>
+          <li>週次ポイントレース or CUP階層制の導入でリピート設計</li>
+          <li>昼帯（13〜16時）トーナメントの試験導入（Whiteモデル）</li>
+          <li>FreeRollを月1で実施して新規獲得導線を強化</li>
+          <li>平日集客が弱い曜日に「オーナー参加デー」等で話題を作る</li>
+          <li>リング稼働時間ポイント制でリング客のリテンション改善</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PANEL: Re:Poker
+════════════════════════════════════════════ -->
+<div class="panel" id="panel-repoker">
+  <nav class="sub-nav">
+    <a href="#rp-summary">♣ サマリー</a>
+    <a href="#rp-ring">♠ リング</a>
+    <a href="#rp-tournament">♥ トーナメント</a>
+    <a href="#rp-jackpot">♦ ジャックポット</a>
+  </nav>
+
+  <div class="summary" id="rp-summary">
+    <div class="sum-card" style="border-top:3px solid var(--rp)"><div class="num" style="color:var(--rp)">30</div><div class="label">営業日数</div></div>
+    <div class="sum-card"><div class="num" style="color:var(--green)">28</div><div class="label">リング稼働日</div></div>
+    <div class="sum-card"><div class="num" style="color:var(--blue)">30</div><div class="label">トナメ開催日</div></div>
+    <div class="sum-card"><div class="num" style="color:var(--orange)">53</div><div class="label">最大1日エントリー<br><small style="color:var(--muted);font-size:10px">3/29 Re:Vengers</small></div></div>
+    <div class="sum-card"><div class="num" style="color:var(--red)">2</div><div class="label">JP発生回数</div></div>
+  </div>
+
+  <div class="section" id="rp-ring">
+    <div class="section-header"><div class="section-num">01</div><div class="section-title">♠ リングゲーム稼働ログ</div></div>
+    <table class="log-table">
+      <thead><tr><th>日付</th><th>ステータス</th><th>最大卓数</th><th>最大人数</th><th>レート</th><th>時間帯</th><th>備考</th></tr></thead>
+      <tbody>
+        <tr class="row-closed"><td class="date-cell">3/1 – 3/6<span class="day">〜日曜</span></td><td><span class="badge badge-closed">プレオープン前</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td style="font-size:11px;color:var(--muted)">準備期間</td></tr>
+        <tr class="row-preopen"><td class="date-cell">3/7<span class="day">土</span></td><td><span class="badge badge-preopen">PO①</span></td><td>2卓</td><td>—</td><td><span class="chip chip-gold">1-1</span></td><td>18:03〜</td><td style="font-size:11px">ディーラー：りぃオーナー / 2卓目はたぼー店長(22:05)</td></tr>
+        <tr class="row-preopen"><td class="date-cell">3/8<span class="day">日</span></td><td><span class="badge badge-preopen">PO②</span></td><td>1卓</td><td>5名</td><td><span class="chip chip-gold">1-1</span></td><td>15:00〜</td><td style="font-size:11px">ディーラー：めいちゃん</td></tr>
+        <tr class="row-preopen"><td class="date-cell">3/9<span class="day">月</span></td><td><span class="badge badge-preopen">PO③</span></td><td>1卓</td><td>—</td><td><span class="chip">随時</span></td><td>19:00〜</td><td style="font-size:11px">随時開催</td></tr>
+        <tr class="row-preopen"><td class="date-cell">3/10<span class="day">火</span></td><td><span class="badge badge-preopen">PO最終</span></td><td>1卓</td><td>4名</td><td><span class="chip chip-gold">1-1</span></td><td>22:56〜</td><td style="font-size:11px">りぃオーナー参加 / 初心者講習あり</td></tr>
+        <tr class="row-closed"><td class="date-cell">3/11–12<span class="day">水木</span></td><td><span class="badge badge-closed">休業</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td style="font-size:11px;color:var(--muted)">グランドオープン前準備</td></tr>
+        <tr class="row-special"><td class="date-cell">3/13<span class="day">金</span></td><td><span class="badge badge-special">前夜祭</span></td><td>1卓</td><td>5名</td><td><span class="chip chip-gold">1-1</span></td><td>22:00〜</td><td style="font-size:11px">MEGA JP発動(RSF500k/SF200k/4AA100k)</td></tr>
+        <tr class="row-special"><td class="date-cell">3/14<span class="day">土</span></td><td><span class="badge badge-special">GRAND OPEN①</span></td><td>2卓</td><td>各3〜4名</td><td><span class="chip chip-gold">1-1</span><span class="chip chip-blue">1-2</span></td><td>15:00〜</td><td style="font-size:11px">1-1/1-2同時稼働(22:23〜)</td></tr>
+        <tr class="row-special"><td class="date-cell">3/15<span class="day">日</span></td><td><span class="badge badge-special">GRAND OPEN②</span></td><td>1卓</td><td>6名</td><td><span class="chip chip-gold">1-1</span></td><td>00:22〜/20:12〜</td><td style="font-size:11px">MEGA JP最終日</td></tr>
+        <tr><td class="date-cell">3/16<span class="day">月</span></td><td><span class="badge badge-open">通常</span></td><td>1卓</td><td>—</td><td><span class="chip">随時</span></td><td>00:41〜</td><td style="font-size:11px">深夜帯</td></tr>
+        <tr><td class="date-cell">3/17<span class="day">火</span></td><td><span class="badge badge-open">通常</span></td><td>1卓</td><td>5名</td><td><span class="chip chip-gold">1-1</span></td><td>20:54〜</td><td style="font-size:11px">23:16時点4名進行</td></tr>
+        <tr><td class="date-cell">3/18<span class="day">水</span></td><td><span class="badge badge-open">通常</span></td><td>1卓</td><td>4名</td><td><span class="chip chip-gold">1-1</span></td><td>〜00:28</td><td style="font-size:11px">JOPTドリチケ割引あり</td></tr>
+        <tr><td class="date-cell">3/19<span class="day">木</span></td><td><span class="badge badge-open">通常</span></td><td>1卓</td><td>3名+PD</td><td><span class="chip">随時</span></td><td>21:23〜</td><td style="font-size:11px">店長PD参加</td></tr>
+        <tr><td class="date-cell">3/20<span class="day">金</span></td><td><span class="badge badge-open">通常</span></td><td>1卓</td><td>3名</td><td><span class="chip chip-gold">1-1</span></td><td>00:02〜/22:00〜</td><td style="font-size:11px">2-5以上飲み放題</td></tr>
+        <tr><td class="date-cell">3/21<span class="day">土</span></td><td><span class="badge badge-open">通常</span></td><td>1卓</td><td>5名</td><td><span class="chip chip-gold">1-1</span></td><td>19:41〜</td><td style="font-size:11px">初心者講習あり(22:00)</td></tr>
+        <tr><td class="date-cell">3/22<span class="day">日</span></td><td><span class="badge badge-open">通常</span></td><td>2卓</td><td>1-1:8名/1-2:3名</td><td><span class="chip chip-gold">1-1</span><span class="chip chip-blue">1-2</span></td><td>16:20〜</td><td style="font-size:11px">深夜2レート同時(00:42)</td></tr>
+        <tr><td class="date-cell">3/23<span class="day">月</span></td><td><span class="badge badge-open">通常</span></td><td>1卓</td><td>6名</td><td><span class="chip chip-gold">1-1</span></td><td>23:03〜</td><td style="font-size:11px">JOPTアフター</td></tr>
+        <tr><td class="date-cell">3/24<span class="day">火</span></td><td><span class="badge badge-open">通常</span></td><td>1卓</td><td>—</td><td><span class="chip">随時</span></td><td>19:00〜</td><td style="font-size:11px">るしゅちゃん参加</td></tr>
+        <tr><td class="date-cell">3/25<span class="day">水</span></td><td><span class="badge badge-open">通常</span></td><td>2卓</td><td>1-1:3名/2-5:2名</td><td><span class="chip chip-gold">1-1</span><span class="chip chip-orange">2-5</span></td><td>19:59〜</td><td style="font-size:11px">深夜2-5稼働</td></tr>
+        <tr><td class="date-cell">3/26<span class="day">木</span></td><td><span class="badge badge-jackpot">JP🎰</span></td><td>2卓</td><td>14名(2卓計)</td><td><span class="chip chip-gold">1-1</span></td><td>20:56〜22:20</td><td style="font-size:11px">⚡SF 100,000RP (22:50)</td></tr>
+        <tr><td class="date-cell">3/27<span class="day">金</span></td><td><span class="badge badge-open">通常</span></td><td>3卓</td><td>24名(3卓計)</td><td><span class="chip chip-gold">1-1</span></td><td>20:56〜</td><td style="font-size:11px">深夜3卓24名 最大稼働 / りぃちゃん来店</td></tr>
+        <tr><td class="date-cell">3/28<span class="day">土</span></td><td><span class="badge badge-open">通常</span></td><td>2卓</td><td>1-1:7名/1-2:6名</td><td><span class="chip chip-gold">1-1</span><span class="chip chip-blue">1-2</span></td><td>18:58〜</td><td style="font-size:11px">2レート同時(20:12〜)</td></tr>
+        <tr class="row-special"><td class="date-cell">3/29<span class="day">日</span></td><td><span class="badge badge-special">Re:Vengers</span></td><td>1卓</td><td>4名</td><td><span class="chip chip-gold">1-1</span></td><td>22:11〜</td><td style="font-size:11px">大規模トナメ日のため遅めスタート</td></tr>
+        <tr><td class="date-cell">3/30<span class="day">月</span></td><td><span class="badge badge-open">通常</span></td><td>2卓</td><td>1-1:11名/1-2:8名</td><td><span class="chip chip-gold">1-1</span><span class="chip chip-blue">1-2</span></td><td>21:07〜</td><td style="font-size:11px">ミズノ様3名来店(20:38〜)</td></tr>
+        <tr><td class="date-cell">3/31<span class="day">火</span></td><td><span class="badge badge-jackpot">JP🎰</span></td><td>2卓</td><td>1-2:7名/1-1:16名</td><td><span class="chip chip-gold">1-1</span><span class="chip chip-blue">1-2</span></td><td>22:00〜</td><td style="font-size:11px">⚡RSF 300,000RP (00:28)</td></tr>
+        <tr><td class="date-cell">4/1<span class="day">水</span></td><td><span class="badge badge-open">通常</span></td><td>1卓</td><td>WT2名</td><td><span class="chip">随時</span></td><td>19:57〜</td><td style="font-size:11px">—</td></tr>
+        <tr><td class="date-cell">4/2<span class="day">木</span></td><td><span class="badge badge-open">通常</span></td><td>2卓</td><td>11名(2卓計)</td><td><span class="chip chip-gold">1-1</span></td><td>20:12〜</td><td style="font-size:11px">深夜2テーブル継続</td></tr>
+        <tr><td class="date-cell">4/3<span class="day">金</span></td><td><span class="badge badge-open">通常</span></td><td>1卓</td><td>3名</td><td><span class="chip chip-gold">1-1</span></td><td>20:55〜</td><td style="font-size:11px">イベント帰りキャンペーン</td></tr>
+        <tr><td class="date-cell">4/4<span class="day">土</span></td><td><span class="badge badge-open">通常</span></td><td>1卓</td><td>4名</td><td><span class="chip chip-gold">1-1</span></td><td>22:12〜</td><td style="font-size:11px">—</td></tr>
+        <tr><td class="date-cell">4/5<span class="day">日</span></td><td><span class="badge badge-open">通常</span></td><td>2卓</td><td>—</td><td><span class="chip chip-gold">1-1</span></td><td>20:53〜</td><td style="font-size:11px">深夜2テーブル(23:42)</td></tr>
+        <tr><td class="date-cell">4/6<span class="day">月</span></td><td><span class="badge badge-open">通常</span></td><td>2卓</td><td>9名→2卓</td><td><span class="chip chip-gold">1-1</span></td><td>21:19〜</td><td style="font-size:11px">月曜2テーブル(23:21)</td></tr>
+        <tr><td class="date-cell">4/7<span class="day">火</span></td><td><span class="badge badge-open">通常</span></td><td>2卓</td><td>—</td><td><span class="chip chip-gold">1-1</span></td><td>20:59〜</td><td style="font-size:11px">2テーブル(22:56)</td></tr>
+        <tr><td class="date-cell">4/8<span class="day">水</span></td><td><span class="badge badge-open">通常</span></td><td>1卓</td><td>9名</td><td><span class="chip chip-gold">1-1</span></td><td>20:08〜</td><td style="font-size:11px">OSTサテ裏で盛況</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section" id="rp-tournament">
+    <div class="section-header"><div class="section-num">02</div><div class="section-title">♥ トーナメント稼働ログ</div></div>
+    <table class="log-table">
+      <thead><tr><th>日付</th><th>イベント名</th><th>最大卓数</th><th>最大人数</th><th>開始</th><th>レイト</th><th>備考</th></tr></thead>
+      <tbody>
+        <tr class="row-closed"><td class="date-cell">3/1–3/6</td><td colspan="6" style="color:var(--muted);font-size:11px">プレオープン前 — 未開催</td></tr>
+        <tr class="row-preopen"><td class="date-cell">3/7<span class="day">土</span></td><td><span class="chip chip-blue">Pre:Tournament 3k</span></td><td>3卓</td><td>20名</td><td>15:51</td><td>19:20</td><td style="font-size:11px">プレオープン初日</td></tr>
+        <tr class="row-preopen"><td class="date-cell">3/8<span class="day">日</span></td><td><span class="chip chip-blue">りいからの挑戦状</span><br><span class="chip chip-blue">PRe:Tmt 3k②</span></td><td>2卓/1卓</td><td>—</td><td>15:00/19:20</td><td>19:20</td><td style="font-size:11px">2部構成</td></tr>
+        <tr class="row-preopen"><td class="date-cell">3/9<span class="day">月</span></td><td><span class="chip chip-blue">Re:K.O.Bounty</span></td><td>2卓</td><td>12名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">りぃちゃん参戦</td></tr>
+        <tr class="row-preopen"><td class="date-cell">3/10<span class="day">火</span></td><td><span class="chip chip-blue">PRe:Tmt 3k</span></td><td>2卓</td><td>15名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">PO最終日</td></tr>
+        <tr class="row-closed"><td class="date-cell">3/11–12</td><td colspan="6" style="color:var(--muted);font-size:11px">休業</td></tr>
+        <tr class="row-special"><td class="date-cell">3/13<span class="day">金</span></td><td><span class="chip chip-gold">前夜祭</span><br><span class="chip chip-gold">Turbo②</span></td><td>2卓/1卓</td><td>2卓進行/8名</td><td>19:00/22:00</td><td>—/00:10</td><td style="font-size:11px">グランドオープン前夜祭</td></tr>
+        <tr class="row-special"><td class="date-cell">3/14<span class="day">土</span></td><td><span class="chip chip-gold">MAIN EVENT①</span><br><span class="chip chip-gold">Re:Party②</span></td><td>4卓/1卓</td><td>28名/8名</td><td>15:00/19:20</td><td>19:20/21:50</td><td style="font-size:11px">Entry¥15k / 優勝: りいJOPT TAG権利</td></tr>
+        <tr class="row-special"><td class="date-cell">3/15<span class="day">日</span></td><td><span class="chip chip-gold">HIGH ROLLER①</span><br><span class="chip chip-gold">Re:tag②</span></td><td>3卓/1卓</td><td>19名/5名</td><td>15:00/19:20</td><td>19:20/21:50</td><td style="font-size:11px">Entry¥30k/¥20k / 120万保証</td></tr>
+        <tr><td class="date-cell">3/16<span class="day">月</span></td><td><span class="chip chip-green">JOPTメガサテ</span></td><td>3卓</td><td>27名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">30枠保証 / インプライズ71%over</td></tr>
+        <tr><td class="date-cell">3/17<span class="day">火</span></td><td><span class="chip chip-green">JOPTメガサテ</span></td><td>2卓</td><td>18名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">翌日JOPT開幕前日</td></tr>
+        <tr><td class="date-cell">3/18<span class="day">水</span></td><td><span class="chip">Re:Daily</span></td><td>1卓</td><td>6名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">JOPTドリチケ割引開始</td></tr>
+        <tr><td class="date-cell">3/19<span class="day">木</span></td><td><span class="chip">Re:Deal</span></td><td>1卓</td><td>6名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">Wエントリー→3,000RPクーポン</td></tr>
+        <tr><td class="date-cell">3/20<span class="day">金</span></td><td><span class="chip">Re:Deep3k①</span><br><span class="chip">Re:Deep5k②</span></td><td>1卓/1卓</td><td>5名/3名</td><td>15:00/19:00</td><td>19:20/21:50</td><td style="font-size:11px">JOPT期間中 高オッズ</td></tr>
+        <tr><td class="date-cell">3/21<span class="day">土</span></td><td><span class="chip">Re:Deep3k①</span><br><span class="chip">Re:Deep3k②</span></td><td>1卓/1卓</td><td>4名/1名</td><td>15:00/19:20</td><td>19:20/21:50</td><td style="font-size:11px">80k保証 / ハンドストップあり</td></tr>
+        <tr><td class="date-cell">3/22<span class="day">日</span></td><td><span class="chip">Re:Deep3k①</span><br><span class="chip">Re:Deep3k②</span></td><td>1卓/1卓</td><td>6名/8名</td><td>15:00/19:20</td><td>19:20/21:50</td><td style="font-size:11px">80k/100k保証</td></tr>
+        <tr class="row-special"><td class="date-cell">3/23<span class="day">月</span></td><td><span class="chip chip-gold">JOPTアフターP</span></td><td>3卓</td><td>19名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">優勝: ありぺーコーチング / WeeklyPass</td></tr>
+        <tr><td class="date-cell">3/24<span class="day">火</span></td><td><span class="chip">Re:Daily</span></td><td>1卓</td><td>10名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">PM ticket同梱(1-3位)</td></tr>
+        <tr><td class="date-cell">3/25<span class="day">水</span></td><td><span class="chip">Re:Daily</span></td><td>1卓</td><td>8名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">—</td></tr>
+        <tr><td class="date-cell">3/26<span class="day">木</span></td><td><span class="chip">Re:Deal</span></td><td>1卓</td><td>9名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">2-5以上飲み放題</td></tr>
+        <tr><td class="date-cell">3/27<span class="day">金</span></td><td><span class="chip">Re:WeekEnd</span></td><td>1卓</td><td>14名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">総プライズ15万相当</td></tr>
+        <tr><td class="date-cell">3/28<span class="day">土</span></td><td><span class="chip">Re:Deep3k①</span><br><span class="chip">Re:Deep5k②</span></td><td>2卓/2卓</td><td>10名/12名</td><td>15:00/19:20</td><td>19:20/21:50</td><td style="font-size:11px">—</td></tr>
+        <tr class="row-special"><td class="date-cell">3/29<span class="day">日</span></td><td><span class="chip chip-gold">Re:Vengers①</span><br><span class="chip">Re:Deep5k②</span></td><td>4卓/1卓</td><td><strong style="color:var(--gold)">53エントリー</strong>/5名</td><td>15:00/19:20</td><td>19:20/21:50</td><td style="font-size:11px">600k保証 / 期間最大 🏆</td></tr>
+        <tr><td class="date-cell">3/30<span class="day">月</span></td><td><span class="chip">Re:Passport</span></td><td>1卓</td><td>19名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">WeeklyPass / フルスタック2k OFF</td></tr>
+        <tr><td class="date-cell">3/31<span class="day">火</span></td><td><span class="chip">Re:Daily</span></td><td>1卓</td><td>8名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">JP発生日</td></tr>
+        <tr><td class="date-cell">4/1<span class="day">水</span></td><td><span class="chip">Re:Daily</span></td><td>1卓</td><td>12名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">—</td></tr>
+        <tr><td class="date-cell">4/2<span class="day">木</span></td><td><span class="chip">Re:Daily</span></td><td>2卓</td><td>12名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">PM ticket同梱</td></tr>
+        <tr><td class="date-cell">4/3<span class="day">金</span></td><td><span class="chip">Re:WeekEnd</span></td><td>1卓</td><td>6名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">イベント帰りキャンペーン</td></tr>
+        <tr><td class="date-cell">4/4<span class="day">土</span></td><td><span class="chip">Re:Deep3k①</span><br><span class="chip">Re:Deep3k②</span></td><td>1卓/1卓</td><td>6名/5名</td><td>15:00/19:20</td><td>19:20/21:50</td><td style="font-size:11px">雨天</td></tr>
+        <tr><td class="date-cell">4/5<span class="day">日</span></td><td><span class="chip">Re:Deep3k昼①</span><br><span class="chip">Re:Deep3k夜②</span></td><td>2卓/1卓</td><td>12名/8名</td><td>15:00/19:20</td><td>19:20/21:50</td><td style="font-size:11px">—</td></tr>
+        <tr><td class="date-cell">4/6<span class="day">月</span></td><td><span class="chip">Re:Daily</span></td><td>2卓</td><td>10名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">PM ticket同梱</td></tr>
+        <tr><td class="date-cell">4/7<span class="day">火</span></td><td><span class="chip">Re:Daily</span></td><td>1卓</td><td>7名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">PM ticket同梱</td></tr>
+        <tr class="row-special"><td class="date-cell">4/8<span class="day">水</span></td><td><span class="chip chip-orange">OSTゲリラサテ</span></td><td>3卓</td><td>19名</td><td>19:00</td><td>21:50</td><td style="font-size:11px">12枠保証 / ゲリラ開催 / リングも盛況</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section" id="rp-jackpot">
+    <div class="section-header"><div class="section-num">03</div><div class="section-title">♦ ジャックポット履歴</div></div>
+    <div class="jackpot-grid">
+      <div class="jackpot-card"><div class="jp-amount">100,000 RP</div><div class="jp-hand">♦ ストレートフラッシュ K-Q-J-10-9</div><div class="jp-date">📅 2026.03.26（木）22:50頃</div></div>
+      <div class="jackpot-card"><div class="jp-amount" style="color:var(--gold)">300,000 RP</div><div class="jp-hand">♠ ロイヤルSF A-K-Q-J-10</div><div class="jp-date">📅 2026.03.31（火）00:28頃</div></div>
+    </div>
+    <div style="margin-top:18px;padding:14px 18px;background:rgba(232,197,71,.05);border:1px solid rgba(232,197,71,.15);font-size:12px;color:var(--muted)">
+      <strong style="color:var(--gold)">MEGA JACKPOT期間（3/13〜3/15）</strong> — RSF:300k→500k / SF:100k→200k / 4AA:50k→100k
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PANEL: ATLAS
+════════════════════════════════════════════ -->
+<div class="panel" id="panel-atlas">
+  <nav class="sub-nav">
+    <a href="#atlas-summary">◆ サマリー</a>
+    <a href="#atlas-ring">♠ リング</a>
+    <a href="#atlas-tournament">♥ トーナメント</a>
+  </nav>
+
+  <div class="summary" id="atlas-summary">
+    <div class="sum-card" style="border-top:3px solid var(--atlas)"><div class="num" style="color:var(--atlas)">39</div><div class="label">営業日数（全日）</div></div>
+    <div class="sum-card"><div class="num" style="color:var(--green)">39</div><div class="label">リング稼働日</div></div>
+    <div class="sum-card"><div class="num" style="color:var(--blue)">39</div><div class="label">トナメ開催日</div></div>
+    <div class="sum-card"><div class="num" style="color:var(--atlas)">23</div><div class="label">最大1日人数<br><small style="color:var(--muted);font-size:10px">3/17 JOPTサテ</small></div></div>
+    <div class="sum-card"><div class="num" style="color:var(--purple)">4</div><div class="label">CUPレベル<br><small style="color:var(--muted);font-size:10px">BRZ→SLV→GOLD→PLAT</small></div></div>
+  </div>
+
+  <div class="section" id="atlas-ring">
+    <div class="section-header"><div class="section-num">01</div><div class="section-title">♠ リングゲーム稼働ログ</div></div>
+    <table class="log-table">
+      <thead><tr><th>日付</th><th>ステータス</th><th>レート</th><th>記録人数</th><th>時間帯</th><th>備考</th></tr></thead>
+      <tbody>
+<tr><td class="date-cell">3/1<span class="day">日</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-gold">5-5</span></td><td>8名</td><td>22:10〜</td><td style="font-size:11px">前夜から継続稼働</td></tr>
+<tr><td class="date-cell">3/2<span class="day">月</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-gold">5-5/5-10</span></td><td>5名</td><td>17:35〜</td><td style="font-size:11px">5-5 3名→5-10 5名</td></tr>
+<tr><td class="date-cell">3/3<span class="day">火</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>5名</td><td>〜深夜</td><td style="font-size:11px">5-10 5名進行</td></tr>
+<tr><td class="date-cell">3/4<span class="day">水</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>6名</td><td>17:07〜</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/5<span class="day">木</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>8名</td><td>19:05〜</td><td style="font-size:11px">まもなく2卓 / すず店長もプレイ</td></tr>
+<tr><td class="date-cell">3/6<span class="day">金</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>7名</td><td>22:06〜</td><td style="font-size:11px">すず店長テキーラPD参加</td></tr>
+<tr><td class="date-cell">3/7<span class="day">土</span></td><td><span class="badge badge-cup">CUP GOLD日</span></td><td><span class="chip chip-orange">5-10</span></td><td>5名</td><td>21:01〜</td><td style="font-size:11px">GOLD開催のためリング後回し / 深夜に稼働</td></tr>
+<tr><td class="date-cell">3/8<span class="day">日</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>6名</td><td>18:14〜</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/9<span class="day">月</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>6名</td><td>21:31〜</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/10<span class="day">火</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>9名</td><td>21:25〜</td><td style="font-size:11px">2卓稼働確認</td></tr>
+<tr><td class="date-cell">3/11<span class="day">水</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>7名</td><td>21:15〜</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/12<span class="day">木</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>8名</td><td>21:21〜</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/13<span class="day">金</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>4名</td><td>〜深夜</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/14<span class="day">土</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>9名</td><td>〜深夜</td><td style="font-size:11px">JOPTサテ日</td></tr>
+<tr><td class="date-cell">3/15<span class="day">日</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span><span class="chip chip-gold">5-5</span></td><td>—</td><td>〜深夜</td><td style="font-size:11px">記録少</td></tr>
+<tr><td class="date-cell">3/16<span class="day">月</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip">随時</span></td><td>—</td><td>随時</td><td style="font-size:11px">JOPT直後</td></tr>
+<tr><td class="date-cell">3/17<span class="day">火</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>—</td><td>〜深夜</td><td style="font-size:11px">トナメ3卓23名の盛況日</td></tr>
+<tr><td class="date-cell">3/18<span class="day">水</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>7名</td><td>〜深夜</td><td style="font-size:11px">5名スタート→7名</td></tr>
+<tr><td class="date-cell">3/19<span class="day">木</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>10名</td><td>〜深夜</td><td style="font-size:11px">最多10名記録</td></tr>
+<tr><td class="date-cell">3/20<span class="day">金</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-gold">5-5</span></td><td>7名</td><td>〜深夜</td><td style="font-size:11px">3名スタート→7名</td></tr>
+<tr><td class="date-cell">3/21<span class="day">土</span></td><td><span class="badge badge-cup">CUP BRONZE日</span></td><td><span class="chip chip-gold">5-5</span><span class="chip chip-orange">5-10</span></td><td>7名</td><td>〜深夜</td><td style="font-size:11px">5-10 5名 / 5-5 7名進行</td></tr>
+<tr><td class="date-cell">3/22<span class="day">日</span></td><td><span class="badge badge-cup">CUP SILVER日</span></td><td><span class="chip chip-gold">5-5</span><span class="chip chip-orange">5-10</span></td><td>14名</td><td>〜深夜</td><td style="font-size:11px">最大14名進行</td></tr>
+<tr><td class="date-cell">3/23<span class="day">月</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>7名</td><td>〜深夜</td><td style="font-size:11px">5名→6名→7名</td></tr>
+<tr><td class="date-cell">3/24<span class="day">火</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>8名</td><td>〜深夜</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/25<span class="day">水</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>9名</td><td>〜深夜</td><td style="font-size:11px">7名→9名</td></tr>
+<tr><td class="date-cell">3/26<span class="day">木</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>9名</td><td>〜深夜</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/27<span class="day">金</span></td><td><span class="badge badge-cup">CUP SILVER日</span></td><td><span class="chip chip-orange">5-10</span></td><td>9名</td><td>〜深夜</td><td style="font-size:11px">5名→7名→9名</td></tr>
+<tr><td class="date-cell">3/28<span class="day">土</span></td><td><span class="badge badge-cup">CUP SILVER日</span></td><td><span class="chip chip-orange">5-10</span></td><td>5名</td><td>〜深夜</td><td style="font-size:11px">4名スタート</td></tr>
+<tr><td class="date-cell">3/29<span class="day">日</span></td><td><span class="badge badge-cup">CUP PLATINA</span></td><td><span class="chip chip-gold">5-5</span></td><td>—</td><td>深夜〜</td><td style="font-size:11px">PLATINA後に稼働</td></tr>
+<tr><td class="date-cell">3/30<span class="day">月</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip">随時</span></td><td>—</td><td>随時</td><td style="font-size:11px">PLATINA翌日</td></tr>
+<tr><td class="date-cell">3/31<span class="day">火</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>7名</td><td>〜深夜</td><td style="font-size:11px">2卓稼働 / すず店長PD</td></tr>
+<tr><td class="date-cell">4/1<span class="day">水</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-gold">5-5</span></td><td>8名</td><td>〜深夜</td><td style="font-size:11px">8名進行確認</td></tr>
+<tr><td class="date-cell">4/2<span class="day">木</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip">随時</span></td><td>—</td><td>随時</td><td style="font-size:11px">詳細記録なし</td></tr>
+<tr><td class="date-cell">4/3<span class="day">金</span></td><td><span class="badge badge-cup">CUP SILVER日</span></td><td><span class="chip">随時</span></td><td>—</td><td>随時</td><td style="font-size:11px">詳細記録なし</td></tr>
+<tr><td class="date-cell">4/4<span class="day">土</span></td><td><span class="badge badge-cup">CUP BRONZE日</span></td><td><span class="chip">随時</span></td><td>—</td><td>随時</td><td style="font-size:11px">詳細記録なし</td></tr>
+<tr><td class="date-cell">4/5<span class="day">日</span></td><td><span class="badge badge-cup">CUP BRONZE日</span></td><td><span class="chip">随時</span></td><td>—</td><td>随時</td><td style="font-size:11px">詳細記録なし</td></tr>
+<tr><td class="date-cell">4/6<span class="day">月</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>8名</td><td>〜深夜</td><td style="font-size:11px">OSTサテ前 / 8名進行</td></tr>
+<tr><td class="date-cell">4/7<span class="day">火</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip chip-orange">5-10</span></td><td>7名</td><td>〜深夜</td><td style="font-size:11px">6名→7名進行</td></tr>
+<tr><td class="date-cell">4/8<span class="day">水</span></td><td><span class="badge badge-open">通常</span></td><td><span class="chip">随時</span></td><td>—</td><td>—</td><td style="font-size:11px">OSTメガサテ日 / リング記録なし</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section" id="atlas-tournament">
+    <div class="section-header"><div class="section-num">02</div><div class="section-title">♥ トーナメント稼働ログ</div></div>
+    <table class="log-table">
+      <thead><tr><th>日付</th><th>1部イベント</th><th>2部イベント</th><th>最大人数</th><th>特記</th></tr></thead>
+      <tbody>
+<tr><td class="date-cell">3/1<span class="day">日</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-blue">CUP BRONZE系 110k+WeeklyFP</span></td><td>5名/8名</td></tr>
+<tr><td class="date-cell">3/2<span class="day">月</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-blue">CUP BRONZE 100k</span></td><td>3名/—</td></tr>
+<tr><td class="date-cell">3/3<span class="day">火</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-blue">CUP BRONZE 100k</span></td><td>4名/10名</td></tr>
+<tr><td class="date-cell">3/4<span class="day">水</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-purple">CUP SILVER 180k</span></td><td>4名/6名</td></tr>
+<tr><td class="date-cell">3/5<span class="day">木</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-green">JOPTサテ 15枠保証</span></td><td>4名/13名</td></tr>
+<tr><td class="date-cell">3/6<span class="day">金</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-orange">STAFF BOUNTY（すず&KEN）</span></td><td>3名/11名</td></tr>
+<tr class="row-cup"><td class="date-cell">3/7<span class="day">土</span></td><td colspan="2"><span class="chip chip-purple" style="font-size:12px">ATLAS CUP GOLD 600,000保証 / YouTube FT配信</span></td><td>4卓〜</td></tr>
+<tr><td class="date-cell">3/8<span class="day">日</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-green">JOPTサテ 15枠保証</span></td><td>4名/18名</td></tr>
+<tr><td class="date-cell">3/9<span class="day">月</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-blue">CUP BRONZE/SILVER</span></td><td>6名/8名</td></tr>
+<tr><td class="date-cell">3/10<span class="day">火</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-purple">CUP SILVER 180k</span></td><td>13名/3卓19名</td></tr>
+<tr><td class="date-cell">3/11<span class="day">水</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-green">JOPTサテ 15枠保証</span></td><td>8名/6名</td></tr>
+<tr><td class="date-cell">3/12<span class="day">木</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-blue">CUP BRONZE 100k</span></td><td>8名/13名</td></tr>
+<tr><td class="date-cell">3/13<span class="day">金</span></td><td><span class="chip">2部無料+20k</span></td><td><span class="chip chip-green">JOPTサテサテ 30枠60E</span></td><td>4名/—</td></tr>
+<tr><td class="date-cell">3/14<span class="day">土</span></td><td><span class="chip">2部無料+20k</span></td><td><span class="chip chip-green">JOPTサテサテ 30枠60E</span></td><td>5名/9名</td></tr>
+<tr><td class="date-cell">3/15<span class="day">日</span></td><td><span class="chip">2部無料+20k</span></td><td><span class="chip chip-green">JOPTサテサテ 30枠60E</span></td><td>4名/8名</td></tr>
+<tr><td class="date-cell">3/16<span class="day">月</span></td><td><span class="chip">メガサテ無料+20k</span></td><td><span class="chip chip-green">JOPTメガサテ 30枠60E</span></td><td>6名/8名</td></tr>
+<tr><td class="date-cell">3/17<span class="day">火</span></td><td><span class="chip">—</span></td><td><span class="chip chip-green">JOPTサテ 30枠60E</span></td><td>—/3卓23名</td></tr>
+<tr><td class="date-cell">3/18<span class="day">水</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-blue">CUP BRONZE 100k</span></td><td>—/7名</td></tr>
+<tr><td class="date-cell">3/19<span class="day">木</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-blue">CUP BRONZE 100k</span></td><td>—/10名</td></tr>
+<tr><td class="date-cell">3/20<span class="day">金</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-blue">CUP BRONZE 100k</span></td><td>—/7名</td></tr>
+<tr><td class="date-cell">3/21<span class="day">土</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-blue">CUP BRONZE 100k</span></td><td>5名/14名</td></tr>
+<tr><td class="date-cell">3/22<span class="day">日</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-purple">CUP SILVER 180k（PLATINA SEAT付き）</span></td><td>3名/4名</td></tr>
+<tr><td class="date-cell">3/23<span class="day">月</span></td><td><span class="chip chip-green">OSTサテ 2卓限定</span></td><td><span class="chip chip-blue">CUP BRONZE</span></td><td>—/13名</td></tr>
+<tr><td class="date-cell">3/24<span class="day">火</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-blue">CUP BRONZE 100k</span></td><td>—/8名</td></tr>
+<tr><td class="date-cell">3/25<span class="day">水</span></td><td><span class="chip">20k（らぶぽサテ同日）</span></td><td><span class="chip chip-blue">CUP BRONZE</span></td><td>6名/7名</td></tr>
+<tr><td class="date-cell">3/26<span class="day">木</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-blue">CUP BRONZE 100k</span></td><td>—/9名</td></tr>
+<tr><td class="date-cell">3/27<span class="day">金</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-purple">CUP SILVER 200k</span></td><td>—/9名</td></tr>
+<tr><td class="date-cell">3/28<span class="day">土</span></td><td><span class="chip">Multi Prize Match 20k</span></td><td><span class="chip chip-purple">CUP SILVER 200k</span></td><td>—/5名</td></tr>
+<tr class="row-cup"><td class="date-cell">3/29<span class="day">日</span></td><td colspan="2"><span class="chip chip-purple" style="font-size:12px">ATLAS CUP PLATINA（最高峰）</span></td><td>—/2卓11名</td></tr>
+<tr><td class="date-cell">3/30<span class="day">月</span></td><td><span class="chip">—</span></td><td><span class="chip">—（PLATINA翌日）</span></td><td>—</td></tr>
+<tr><td class="date-cell">3/31<span class="day">火</span></td><td><span class="chip">20k+2部無料</span></td><td><span class="chip chip-blue">CUP BRONZE</span></td><td>4名/—</td></tr>
+<tr><td class="date-cell">4/1<span class="day">水</span></td><td><span class="chip">20k+2部無料</span></td><td><span class="chip chip-green">らぶぽサテライト</span></td><td>7名/13名</td></tr>
+<tr><td class="date-cell">4/2<span class="day">木</span></td><td><span class="chip">20k+2部無料</span></td><td><span class="chip chip-green">らぶぽサテ（最終日）</span></td><td>—/—</td></tr>
+<tr><td class="date-cell">4/3<span class="day">金</span></td><td><span class="chip">20k</span></td><td><span class="chip chip-purple">CUP SILVER 180k</span></td><td>—/—</td></tr>
+<tr><td class="date-cell">4/4<span class="day">土</span></td><td><span class="chip">20k</span></td><td><span class="chip chip-blue">CUP BRONZE 100k</span></td><td>8名/—</td></tr>
+<tr><td class="date-cell">4/5<span class="day">日</span></td><td><span class="chip">20k</span></td><td><span class="chip chip-blue">CUP BRONZE 100k</span></td><td>—/—</td></tr>
+<tr><td class="date-cell">4/6<span class="day">月</span></td><td><span class="chip">20k+2部無料</span></td><td><span class="chip chip-orange">BOUNTY HUNTER（OSTサテ）</span></td><td>—/—</td></tr>
+<tr><td class="date-cell">4/7<span class="day">火</span></td><td><span class="chip chip-green">OST2枚+2部無料</span></td><td><span class="chip chip-green">OSTサテサテ 33枠50E</span></td><td>3名/7名</td></tr>
+<tr class="row-special"><td class="date-cell">4/8<span class="day">水</span></td><td><span class="chip chip-green">OST2枚+2部無料</span></td><td><span class="chip chip-green">OSTサテサテ 39枠60E</span></td><td>8名/—</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PANEL: Las Vegas
+════════════════════════════════════════════ -->
+<div class="panel" id="panel-lv">
+  <nav class="sub-nav">
+    <a href="#lv-summary">◆ サマリー</a>
+    <a href="#lv-ring">♠ リング / バカラ</a>
+    <a href="#lv-tournament">♥ トーナメント</a>
+  </nav>
+
+  <div class="summary" id="lv-summary">
+    <div class="sum-card" style="border-top:3px solid var(--lv)"><div class="num" style="color:var(--lv)">週5〜6</div><div class="label">営業日/週</div></div>
+    <div class="sum-card"><div class="num" style="color:var(--green)">◎</div><div class="label">リング+バカラ複合</div></div>
+    <div class="sum-card"><div class="num" style="color:var(--blue)">LP</div><div class="label">独自通貨体系</div></div>
+    <div class="sum-card"><div class="num" style="color:var(--lv)">4M</div><div class="label">最大サテ保証<br><small style="color:var(--muted);font-size:10px">LP4,000,000</small></div></div>
+    <div class="sum-card"><div class="num" style="color:var(--orange)">Free</div><div class="label">Special FreeRoll<br><small style="color:var(--muted);font-size:10px">定期開催</small></div></div>
+  </div>
+
+  <div class="section" id="lv-ring">
+    <div class="section-header"><div class="section-num">01</div><div class="section-title">♠ リング・バカラ稼働ログ</div></div>
+    <div style="padding:14px 18px;background:rgba(232,112,71,.06);border:1px solid rgba(232,112,71,.2);margin-bottom:20px;font-size:13px;color:var(--muted)">
+      <strong style="color:var(--lv)">Las Vegas の特徴：</strong> LPリング（ポーカー）とLPバカラを同時並行で毎日稼働。バカラで初期スタックを増やすトーナメントルールが独自。LP通貨経済圏で顧客を囲い込み。
+    </div>
+    <table class="log-table">
+      <thead><tr><th>日付</th><th>リング状況</th><th>バカラ状況</th><th>時間帯</th><th>備考</th></tr></thead>
+      <tbody>
+<tr><td class="date-cell">3/1<span class="day">日</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">定期告知あり / 詳細人数記録なし</td></tr>
+<tr><td class="date-cell">3/2<span class="day">月</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">LP300k保証トナメ告知日</td></tr>
+<tr><td class="date-cell">3/3<span class="day">火</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/4<span class="day">水</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">リングプロモ紹介（月プレイ時間制）</td></tr>
+<tr><td class="date-cell">3/5<span class="day">木</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td style="font-size:11px">投稿なし</td></tr>
+<tr><td class="date-cell">3/6<span class="day">金</span></td><td><span class="badge badge-special">華金</span></td><td><span class="badge badge-special">華金</span></td><td style="font-size:11px">【華金LPリング&バカラ】特別版</td></tr>
+<tr><td class="date-cell">3/7<span class="day">土</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td style="font-size:11px">LP400k保証トナメ開催日</td></tr>
+<tr><td class="date-cell">3/8<span class="day">日</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">LP300k保証 / Special FreeRoll</td></tr>
+<tr><td class="date-cell">3/9<span class="day">月</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td style="font-size:11px">投稿なし</td></tr>
+<tr><td class="date-cell">3/10<span class="day">火</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">LP300k保証 / FreeRoll告知</td></tr>
+<tr><td class="date-cell">3/11<span class="day">水</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">LPリング&バカラ同時告知</td></tr>
+<tr><td class="date-cell">3/12<span class="day">木</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/13<span class="day">金</span></td><td><span class="badge badge-open">1テーブル</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">1テーブル</span></td><td style="font-size:11px">深夜 LP300k保証FreeRoll / 両方1テーブル進行確認</td></tr>
+<tr><td class="date-cell">3/14<span class="day">土</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td style="font-size:11px">LPリングスタート確認</td></tr>
+<tr><td class="date-cell">3/15<span class="day">日</span></td><td><span class="badge badge-open">3テーブル</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">1テーブル</span></td><td style="font-size:11px">リング100-300 3テーブル / バカラ1テーブル</td></tr>
+<tr><td class="date-cell">3/16<span class="day">月</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td style="font-size:11px">深夜帯稼働確認</td></tr>
+<tr><td class="date-cell">3/17<span class="day">火</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td style="font-size:11px">脳汁ガラガラ告知</td></tr>
+<tr><td class="date-cell">3/18<span class="day">水</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/19<span class="day">木</span></td><td><span class="badge badge-special">華金前</span></td><td><span class="badge badge-special">華金前</span></td><td style="font-size:11px">【華金LPリング&バカラ】告知</td></tr>
+<tr><td class="date-cell">3/20<span class="day">金</span></td><td><span class="badge badge-special">華金</span></td><td><span class="badge badge-special">華金</span></td><td style="font-size:11px">LP300k FreeRoll 2xランキングPt</td></tr>
+<tr><td class="date-cell">3/21<span class="day">土</span></td><td><span class="badge badge-open">1〜2テーブル</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">1テーブル</span></td><td style="font-size:11px">深夜: リング2テーブル / バカラ1テーブル確認</td></tr>
+<tr><td class="date-cell">3/22<span class="day">日</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td style="font-size:11px">稼働開始確認</td></tr>
+<tr><td class="date-cell">3/23<span class="day">月</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/24<span class="day">火</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">LP450k/300k保証トナメ告知</td></tr>
+<tr><td class="date-cell">3/25<span class="day">水</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">受付スタート告知</td></tr>
+<tr><td class="date-cell">3/26<span class="day">木</span></td><td><span class="badge badge-open">1テーブル</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">1テーブル</span></td><td style="font-size:11px">深夜 リング/バカラ各1テーブル確認</td></tr>
+<tr><td class="date-cell">3/27<span class="day">金</span></td><td><span class="badge badge-special">華金</span></td><td><span class="badge badge-special">華金</span></td><td style="font-size:11px">【丸BDトナメ】バカラ×ポーカー特殊ルール</td></tr>
+<tr><td class="date-cell">3/28<span class="day">土</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">LPリング&バカラ同時稼働</td></tr>
+<tr class="row-special"><td class="date-cell">3/29<span class="day">日</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">【大感謝FreeRoll】開催日 / バカラも対象</td></tr>
+<tr><td class="date-cell">3/30<span class="day">月</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td style="font-size:11px">脳汁ガラガラ継続</td></tr>
+<tr><td class="date-cell">3/31<span class="day">火</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">LP450k/300k保証 / SPADIEチケット</td></tr>
+<tr><td class="date-cell">4/1<span class="day">水</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">LP400k+SPADIEOsaka10枠保証</td></tr>
+<tr><td class="date-cell">4/2<span class="day">木</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td style="font-size:11px">脳汁ガラガラ告知</td></tr>
+<tr><td class="date-cell">4/3<span class="day">金</span></td><td><span class="badge badge-special">華金</span></td><td><span class="badge badge-special">華金</span></td><td style="font-size:11px">SPADIE10枠保証 / WeekEnd Super FreeRoll</td></tr>
+<tr><td class="date-cell">4/4<span class="day">土</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">SPADIE10枠保証 / WeekEnd Super FreeRoll</td></tr>
+<tr><td class="date-cell">4/5<span class="day">日</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td style="font-size:11px">OST×USOP×15枠+SPADIE20枠保証</td></tr>
+<tr><td class="date-cell">4/6<span class="day">月</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">4/7<span class="day">火</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">Super FreeRoll / LP200k+SPADIEチケット</td></tr>
+<tr><td class="date-cell">4/8<span class="day">水</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="badge" style="background:rgba(232,112,71,.15);color:var(--orange)">稼働</span></td><td style="font-size:11px">LP450k/300k保証 / 3名スタート確認</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section" id="lv-tournament">
+    <div class="section-header"><div class="section-num">02</div><div class="section-title">♥ トーナメント稼働ログ</div></div>
+    <table class="log-table">
+      <thead><tr><th>日付</th><th>イベント名</th><th>保証</th><th>特徴</th></tr></thead>
+      <tbody>
+        <tr><td class="date-cell">3/1〜3/6（週次）</td><td><span class="chip chip-orange">Special FreeRoll</span><br>（定期開催）</td><td>—（無料）</td><td style="font-size:11px">OC参加 / リングorバカラでも参加可 / ランキングポイント2倍週あり</td></tr>
+        <tr><td class="date-cell">3/1〜毎週末</td><td><span class="chip chip-orange">LP保証トーナメント</span></td><td>LP300,000〜450,000<br>or L$20k〜30k</td><td style="font-size:11px">プライズがLPまたは国際ドル建て選択可</td></tr>
+        <tr class="row-special"><td class="date-cell">3/7<span class="day">土</span></td><td><span class="chip chip-orange">LP300k保証 週末トナメ</span></td><td>LP300,000</td><td style="font-size:11px">ラスベガス本番トナメ / 高オッズ</td></tr>
+        <tr><td class="date-cell">3/13〜3/20</td><td><span class="chip">FreeRoll + 保証トナメ</span></td><td>LP300k〜</td><td style="font-size:11px">JOPT期間中も独自路線で稼働</td></tr>
+        <tr><td class="date-cell">毎週「華金」</td><td><span class="chip chip-orange">華金LPリング&バカラ</span></td><td>—</td><td style="font-size:11px">金曜限定特別版 / バカラ同時稼働強化</td></tr>
+        <tr><td class="date-cell">3/27<span class="day">金</span></td><td><span class="chip chip-orange">丸BDトナメ（特殊）</span><br>バカラ×ポーカー</td><td>—</td><td style="font-size:11px">バカラでスタック増加→ポーカーに持ち込む独自ルール</td></tr>
+        <tr class="row-special"><td class="date-cell">3/29<span class="day">日</span></td><td><span class="chip chip-gold">大感謝FreeRoll</span></td><td>LP100,000（無料）</td><td style="font-size:11px">3月リング30時間以上プレイ客招待 / バカラも対象</td></tr>
+        <tr><td class="date-cell">3月通し</td><td><span class="chip chip-purple">LP4,000,000保証サテライト</span></td><td>LP4,000,000<br>or L$400,000</td><td style="font-size:11px">最大規模保証 / ポーカー+バカラ両対応</td></tr>
+        <tr><td class="date-cell">4/1〜4/8</td><td><span class="chip chip-orange">Special FreeRoll継続</span><br>+ 保証トナメ</td><td>LP300k〜</td><td style="font-size:11px">4月も同様の体制で継続</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:20px;padding:14px 18px;background:rgba(232,112,71,.05);border:1px solid rgba(232,112,71,.15);font-size:12px;color:var(--muted)">
+      <strong style="color:var(--lv)">LP通貨体系：</strong> 毎月リングゲーム実績に応じてLP還元（開催月数 × LP100,000）。リングプレイ時間でLP3,000円分、OC参加でLP10,000円分付与。LP→ウェブコイン変換可能。
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PANEL: White
+════════════════════════════════════════════ -->
+<div class="panel" id="panel-white">
+  <nav class="sub-nav">
+    <a href="#white-summary">◆ サマリー</a>
+    <a href="#white-ring">♠ リング</a>
+    <a href="#white-tournament">♥ トーナメント</a>
+  </nav>
+
+  <div class="summary" id="white-summary">
+    <div class="sum-card" style="border-top:3px solid var(--white)"><div class="num" style="color:var(--white)">39</div><div class="label">営業日数</div></div>
+    <div class="sum-card"><div class="num" style="color:var(--green)">11:00</div><div class="label">最早開始時刻</div></div>
+    <div class="sum-card"><div class="num" style="color:var(--blue)">3部</div><div class="label">毎日構成<br><small style="color:var(--muted);font-size:10px">昼/午後/夜</small></div></div>
+    <div class="sum-card"><div class="num" style="color:var(--white)">19名</div><div class="label">最大人数<br><small style="color:var(--muted);font-size:10px">JOPTサテ18枠保証</small></div></div>
+    <div class="sum-card"><div class="num" style="color:var(--orange)">🍻</div><div class="label">トナメ飲み放題<br><small style="color:var(--muted);font-size:10px">全トナメ対応</small></div></div>
+  </div>
+
+  <div class="section" id="white-ring">
+    <div class="section-header"><div class="section-num">01</div><div class="section-title">♠ リングゲーム稼働ログ</div></div>
+    <table class="log-table">
+      <thead><tr><th>日付</th><th>ステータス</th><th>レート</th><th>記録人数</th><th>時間帯</th><th>備考</th></tr></thead>
+      <tbody>
+<tr><td class="date-cell">3/1<span class="day">日</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span></td><td>1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/2<span class="day">月</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span><span class="chip chip-orange">$2-5</span></td><td>合計3テーブル</td><td style="font-size:11px">$1-2 2テーブル / $2-5 1テーブル</td></tr>
+<tr><td class="date-cell">3/3<span class="day">火</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span></td><td>1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/4<span class="day">水</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span><span class="chip chip-orange">$2-5</span></td><td>合計3テーブル</td><td style="font-size:11px">$1-2と$2-5それぞれスタート / $2-5 2テーブル進行</td></tr>
+<tr><td class="date-cell">3/5<span class="day">木</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td>—</td><td>—</td><td style="font-size:11px">記録なし</td></tr>
+<tr class="row-special"><td class="date-cell">3/6<span class="day">金</span></td><td><span class="badge badge-special">Ring de Bingo</span></td><td><span class="chip chip-orange">$2-5</span><span class="chip chip-blue">$1-2</span></td><td>各1テーブル</td><td style="font-size:11px">リングイベントデー / $2-5: 7名 / $1-2: 4名スタート</td></tr>
+<tr><td class="date-cell">3/7<span class="day">土</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span><span class="chip chip-orange">$2-5</span></td><td>各1テーブル</td><td style="font-size:11px">両レートスタート</td></tr>
+<tr><td class="date-cell">3/8<span class="day">日</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-orange">$2-5</span></td><td>1テーブル</td><td style="font-size:11px">$2-5 5名スタート</td></tr>
+<tr><td class="date-cell">3/9<span class="day">月</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span><span class="chip chip-orange">$2-5</span></td><td>各1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/10<span class="day">火</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span><span class="chip chip-orange">$2-5</span></td><td>各1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/11<span class="day">水</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-orange">$2-5</span></td><td>1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/12<span class="day">木</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-orange">$2-5</span></td><td>1〜2テーブル</td><td style="font-size:11px">$2-5スタンドアップ中 → $1-2増設</td></tr>
+<tr><td class="date-cell">3/13<span class="day">金</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span></td><td>1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/14<span class="day">土</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip">随時</span></td><td>—</td><td style="font-size:11px">稼働確認（詳細なし）</td></tr>
+<tr><td class="date-cell">3/15<span class="day">日</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-orange">$2-5</span></td><td>1テーブル</td><td style="font-size:11px">5名スタート</td></tr>
+<tr><td class="date-cell">3/16<span class="day">月</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip">随時</span></td><td>1テーブル</td><td style="font-size:11px">4名→6名進行</td></tr>
+<tr><td class="date-cell">3/17<span class="day">火</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span></td><td>1テーブル</td><td style="font-size:11px">$1-2 ウェイティング1名記録</td></tr>
+<tr><td class="date-cell">3/18<span class="day">水</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span><span class="chip chip-orange">$2-5</span></td><td>各1テーブル</td><td style="font-size:11px">両レート稼働</td></tr>
+<tr><td class="date-cell">3/19<span class="day">木</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip">随時</span></td><td>1テーブル</td><td style="font-size:11px">5名スタート</td></tr>
+<tr><td class="date-cell">3/20<span class="day">金</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-orange">$2-5</span></td><td>1テーブル</td><td style="font-size:11px">5名スタート</td></tr>
+<tr><td class="date-cell">3/21<span class="day">土</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span></td><td>1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/22<span class="day">日</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td>—</td><td>—</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/23<span class="day">月</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span></td><td>1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/24<span class="day">火</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span></td><td>1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/25<span class="day">水</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip">$1-1</span><span class="chip chip-blue">$1-2</span></td><td>各1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/26<span class="day">木</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-orange">$2-5</span></td><td>1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/27<span class="day">金</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span></td><td>1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/28<span class="day">土</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span></td><td>1テーブル</td><td style="font-size:11px">$1-2 1テーブル進行中</td></tr>
+<tr><td class="date-cell">3/29<span class="day">日</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span></td><td>1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">3/30<span class="day">月</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip">随時</span></td><td>1テーブル</td><td style="font-size:11px">1テーブル動いてます</td></tr>
+<tr><td class="date-cell">3/31<span class="day">火</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip">随時</span></td><td>1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">4/1<span class="day">水</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td>—</td><td>—</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">4/2<span class="day">木</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span></td><td>1テーブル</td><td style="font-size:11px">$1-2 スタート確認</td></tr>
+<tr><td class="date-cell">4/3<span class="day">金</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span><span class="chip chip-orange">$2-5</span></td><td>各1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">4/4<span class="day">土</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span><span class="chip chip-orange">$2-5</span></td><td>各1テーブル</td><td style="font-size:11px">—</td></tr>
+<tr><td class="date-cell">4/5<span class="day">日</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip">$1-1</span><span class="chip chip-blue">$1-2</span></td><td>各1テーブル</td><td style="font-size:11px">$1-1 5名スタート</td></tr>
+<tr><td class="date-cell">4/6<span class="day">月</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip">随時</span></td><td>1テーブル</td><td style="font-size:11px">リングゲーム1テーブル稼働確認</td></tr>
+<tr><td class="date-cell">4/7<span class="day">火</span></td><td><span class="badge" style="background:rgba(184,179,168,.1);color:var(--muted)">記録なし</span></td><td>—</td><td>—</td><td style="font-size:11px">トナメ3テーブル18名の盛況日</td></tr>
+<tr><td class="date-cell">4/8<span class="day">水</span></td><td><span class="badge badge-open">稼働</span></td><td><span class="chip chip-blue">$1-2</span><span class="chip chip-orange">$2-5</span></td><td>各1テーブル</td><td style="font-size:11px">$1-2 4名 / $2-5 5名スタート</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section" id="white-tournament">
+    <div class="section-header"><div class="section-num">02</div><div class="section-title">♥ トーナメント稼働ログ</div></div>
+    <div style="padding:14px 18px;background:rgba(71,232,160,.05);border:1px solid rgba(71,232,160,.2);margin-bottom:20px;font-size:13px;color:var(--muted)">
+      <strong style="color:var(--white)">White の構成：</strong> 11:00昼部 / 13:00〜15:00午後部 / 19:00夜部 の3部構成。全トーナメントで飲み放題付き。早割（一定時間前着席でアドオン無料）制度あり。
+    </div>
+    <table class="log-table">
+      <thead><tr><th>日付</th><th>昼部（11〜15時）</th><th>夜部（19〜）</th><th>最大人数</th><th>備考</th></tr></thead>
+      <tbody>
+        <tr><td class="date-cell">3/1<span class="day">日</span></td><td><span class="chip chip-green">DEEP STACK</span><br>5万相当保証</td><td><span class="chip">White PKO</span><br>100k保証</td><td>8名（夜）</td><td style="font-size:11px">飲み放題付き</td></tr>
+        <tr><td class="date-cell">3/2〜3/4<span class="day">月〜水</span></td><td><span class="chip chip-green">DEEP STACK</span><br>5万相当</td><td><span class="chip">通常トナメ</span></td><td>4〜6名</td><td style="font-size:11px">毎日3部構成</td></tr>
+        <tr><td class="date-cell">3/5<span class="day">木</span></td><td><span class="chip chip-green">DEEP STACK</span></td><td><span class="chip chip-green">JOPTサテ18枠保証</span></td><td>3卓19名</td><td style="font-size:11px">JOPTメガサテ 最大規模</td></tr>
+        <tr class="row-special"><td class="date-cell">3/6<span class="day">金</span></td><td>なし（Ring de Bingo）</td><td><span class="chip">スタック掴み取り</span></td><td>5名</td><td style="font-size:11px">リングイベントデー</td></tr>
+        <tr class="row-special"><td class="date-cell">3/7<span class="day">土</span></td><td><span class="chip chip-gold">White 100k保証</span></td><td><span class="chip chip-gold">White 100k + 総額600k</span></td><td>9名（昼）</td><td style="font-size:11px">最大規模保証 / 600k保証週末</td></tr>
+        <tr><td class="date-cell">3/8〜3/12</td><td><span class="chip chip-green">DEEP STACK</span><br>5万相当</td><td><span class="chip chip-green">JOPTサテ</span>or通常</td><td>〜19名</td><td style="font-size:11px">JOPT前 サテライト連発</td></tr>
+        <tr><td class="date-cell">3/13〜3/17<span class="day">JOPT期間</span></td><td><span class="chip chip-green">DEEP STACK</span></td><td><span class="chip chip-green">JOPTサテ18枠</span></td><td>—</td><td style="font-size:11px">JOPT期間中も毎日サテライト継続</td></tr>
+        <tr><td class="date-cell">3/18〜3/22</td><td><span class="chip chip-green">DEEP STACK</span><br>5万相当</td><td><span class="chip">通常トナメ</span><br>〜100k保証</td><td>3〜6名</td><td style="font-size:11px">3部構成で安定稼働</td></tr>
+        <tr><td class="date-cell">3/23〜3/28</td><td><span class="chip chip-green">DEEP STACK</span></td><td><span class="chip">White100k保証</span><br>or 通常</td><td>3〜6名</td><td style="font-size:11px">毎日継続</td></tr>
+        <tr class="row-special"><td class="date-cell">3/29<span class="day">日</span></td><td><span class="chip chip-green">DEEP STACK</span></td><td><span class="chip chip-gold">White 100k保証</span></td><td>4名</td><td style="font-size:11px">オーナー参加 / JOPTサテも同時開催</td></tr>
+        <tr><td class="date-cell">3/30〜4/8</td><td><span class="chip chip-green">DEEP STACK</span></td><td><span class="chip">通常/サテライト</span></td><td>3〜6名</td><td style="font-size:11px">OST前サテライト(4/2〜) / 3部構成継続</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:20px;padding:14px 18px;background:rgba(71,232,160,.05);border:1px solid rgba(71,232,160,.15);font-size:12px;color:var(--muted)">
+      <strong style="color:var(--white)">リング稼働時間ランキング：</strong> 月ごとにリングプレイ時間を集計→ランキング上位者に特典。リテンション設計として有効。Gold特典（8,000円分トナメ無料）もあり。
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  ♠ 大阪ポーカー 4店舗 稼働ログ | Re:Poker / ATLAS / Las Vegas / Poker Spot White ♠<br>
+  <span style="color:rgba(255,255,255,.15)">OPERATIONS LOG 2026.03.01 – 04.08</span>
+</div>
+
+<script>
+function switchTab(store) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`[data-store="${store}"]`).classList.add('active');
+  document.getElementById(`panel-${store}`).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
